@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Sahithya-Kart{% endblock %}
+
+{% block content %}
+<div id="success-message" class="alert alert-success" style="display:none;"></div>
+<div id="error-message" class="alert alert-error" style="display:none;"></div>
+
+<form id="login-form" onsubmit="handleLogin(event)">
+    <h2>🔐 Login to Your Account</h2>
+    
+    <div class="form-group">
+        <label for="username">Username:</label>
+        <input type="text" id="username" name="username" required placeholder="Enter your username">
+    </div>
+
+    <div class="form-group">
+        <label for="password">Password:</label>
+        <input type="password" id="password" name="password" required placeholder="Enter your password">
+    </div>
+
+    <div class="form-group">
+        <button type="submit" id="submit-btn">Login</button>
+    </div>
+
+    <div class="form-link">
+        Don't have an account? <a href="/register">Create one here</a>
+    </div>
+
+    <div style="margin-top: 20px; background: #f0f0f0; padding: 15px; border-radius: 5px; font-size: 0.9rem;">
+        <strong>Demo Credentials:</strong><br>
+        Username: demo_user<br>
+        Password: demo123<br><br>
+        or<br><br>
+        Username: john<br>
+        Password: john123
+    </div>
+</form>
+
+<script>
+function handleLogin(event) {
+    event.preventDefault();
+    
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+    const submitBtn = document.getElementById('submit-btn');
+    const successMsg = document.getElementById('success-message');
+    const errorMsg = document.getElementById('error-message');
+    
+    // Hide all messages
+    successMsg.style.display = 'none';
+    errorMsg.style.display = 'none';
+    
+    // Show loading state
+    submitBtn.disabled = true;
+    submitBtn.textContent = '⏳ Logging in...';
+
+    fetch('/api/login', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            username: username,
+            password: password
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.error) {
+            errorMsg.textContent = '❌ Login Failed: ' + data.error;
+            errorMsg.style.display = 'block';
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Login';
+        } else {
+            successMsg.textContent = '✅ ' + data.message + ' Redirecting...';
+            successMsg.style.display = 'block';
+            // Store username in sessionStorage and redirect
+            sessionStorage.setItem('username', username);
+            setTimeout(() => {
+                window.location.href = '/';
+            }, 1500);
+        }
+    })
+    .catch(error => {
+        errorMsg.textContent = '❌ Error: ' + error;
+        errorMsg.style.display = 'block';
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Login';
+    });
+}
+</script>
+{% endblock %}

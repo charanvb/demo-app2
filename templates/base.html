@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Sahithya-Kart - Your Online Store{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav>
+        <div class="nav-container">
+            <a href="/" class="nav-brand">
+                � Sahithya-Kart
+            </a>
+            <div class="nav-links">
+                <a href="/">Home</a>
+                <a href="/shop">Shop</a>
+                {% if session_user %}
+                    <a href="/cart">🛒 Cart</a>
+                    <div class="nav-user">
+                        <span>👤 {{ session_user }}</span>
+                        <a href="/logout" class="btn btn-outline">Logout</a>
+                    </div>
+                {% else %}
+                    <div class="nav-user">
+                        <a href="/login" class="btn btn-outline">Login</a>
+                        <a href="/register" class="btn btn-primary">Sign Up</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 Sahithya-Kart. All rights reserved. | Your trusted online marketplace</p>
+    </footer>
+
+    <script>
+        // Display alerts from session
+        const urlParams = new URLSearchParams(window.location.search);
+        const alert = urlParams.get('alert');
+        if (alert) {
+            console.log('Alert:', alert);
+        }
+    </script>
+</body>
+</html>

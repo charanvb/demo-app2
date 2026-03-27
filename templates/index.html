@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Sahithya-Kart{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero">
+    <h1>🚀 Welcome to Sahithya-Kart</h1>
+    <p>Your one-stop destination for premium products at amazing prices in INR</p>
+    {% if not session_user %}
+        <a href="/shop" class="btn btn-outline" style="padding: 15px 30px; font-size: 1.1rem;">Start Shopping</a>
+    {% else %}
+        <p style="font-size: 1.2rem; margin-top: 20px;">Happy shopping, {{ session_user }}! 👋</p>
+        <a href="/shop" class="btn btn-outline" style="padding: 15px 30px; font-size: 1.1rem; margin-top: 20px;">Browse Products</a>
+    {% endif %}
+</div>
+
+<!-- Welcome Section -->
+<div class="welcome-section">
+    <h2>🎯 Why Shop With Us?</h2>
+    <div class="features">
+        <div class="feature-card">
+            <div class="feature-icon">⚡</div>
+            <h3>Fast Delivery</h3>
+            <p>Get your products delivered quickly and safely to your doorstep.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">💰</div>
+            <h3>Best Prices</h3>
+            <p>Competitive pricing on all products. Quality at affordable rates.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🔒</div>
+            <h3>Secure Checkout</h3>
+            <p>Safe and secure payment process. Your data is protected.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">👥</div>
+            <h3>24/7 Support</h3>
+            <p>Our customer support team is always here to help you.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Featured Products Preview -->
+<div class="welcome-section">
+    <h2>⭐ Featured Products</h2>
+    <div class="products-grid" style="margin-top: 30px;">
+        {% for product in featured_products %}
+        <div class="product-card">
+            <div class="product-image" style="background-image: url('{{ product.image }}'); background-size: cover; background-position: center;">
+            </div>
+            <div class="product-info">
+                <div class="product-name">{{ product.name }}</div>
+                <div class="product-description">{{ product.description }}</div>
+                <div class="product-price">₹{{ "{:,.0f}".format(product.price) }}</div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    <div style="text-align: center; margin-top: 30px;">
+        <a href="/shop" class="btn btn-primary">View All Products</a>
+    </div>
+</div>
+
+{% if not session_user %}
+<!-- Call to Action -->
+<div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 50px 20px; text-align: center; border-radius: 10px; margin-bottom: 50px;">
+    <h2 style="margin-bottom: 20px;">Ready to Shop?</h2>
+    <p style="margin-bottom: 30px;">Create an account now and get started!</p>
+    <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+        <a href="/register" class="btn btn-outline">Create Account</a>
+        <a href="/login" class="btn btn-outline">Already have an account?</a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Register - Sahithya-Kart{% endblock %}
+
+{% block content %}
+<div id="success-message" class="alert alert-success" style="display:none;"></div>
+<div id="error-message" class="alert alert-error" style="display:none;"></div>
+
+<form id="register-form" onsubmit="handleRegister(event)">
+    <h2>📝 Create Your Account</h2>
+    
+    <div class="form-group">
+        <label for="username">Username:</label>
+        <input type="text" id="username" name="username" required placeholder="Choose a username">
+    </div>
+
+    <div class="form-group">
+        <label for="email">Email:</label>
+        <input type="email" id="email" name="email" required placeholder="Enter your email">
+    </div>
+
+    <div class="form-group">
+        <label for="password">Password:</label>
+        <input type="password" id="password" name="password" required placeholder="Create a strong password">
+    </div>
+
+    <div class="form-group">
+        <label for="password_confirm">Confirm Password:</label>
+        <input type="password" id="password_confirm" name="password_confirm" required placeholder="Re-enter your password">
+    </div>
+
+    <div class="form-group">
+        <button type="submit" id="submit-btn">Create Account</button>
+    </div>
+
+    <div class="form-link">
+        Already have an account? <a href="/login">Login here</a>
+    </div>
+</form>
+
+<script>
+function handleRegister(event) {
+    event.preventDefault();
+    
+    const username = document.getElementById('username').value;
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+    const passwordConfirm = document.getElementById('password_confirm').value;
+    const submitBtn = document.getElementById('submit-btn');
+    const successMsg = document.getElementById('success-message');
+    const errorMsg = document.getElementById('error-message');
+    
+    // Hide all messages
+    successMsg.style.display = 'none';
+    errorMsg.style.display = 'none';
+
+    if (password !== passwordConfirm) {
+        errorMsg.textContent = '❌ Passwords do not match!';
+        errorMsg.style.display = 'block';
+        return;
+    }
+
+    if (password.length < 3) {
+        errorMsg.textContent = '❌ Password must be at least 3 characters long';
+        errorMsg.style.display = 'block';
+        return;
+    }
+
+    // Show loading state
+    submitBtn.disabled = true;
+    submitBtn.textContent = '⏳ Creating Account...';
+
+    fetch('/api/register', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            username: username,
+            email: email,
+            password: password
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.error) {
+            errorMsg.textContent = '❌ Registration Failed: ' + data.error;
+            errorMsg.style.display = 'block';
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Create Account';
+        } else {
+            successMsg.textContent = '✅ ' + data.message + ' Redirecting to login...';
+            successMsg.style.display = 'block';
+            document.getElementById('register-form').style.display = 'none';
+            setTimeout(() => {
+                window.location.href = '/login';
+            }, 2000);
+        }
+    })
+    .catch(error => {
+        errorMsg.textContent = '❌ Error: ' + error;
+        errorMsg.style.display = 'block';
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Create Account';
+    });
+}
+</script>
+{% endblock %}

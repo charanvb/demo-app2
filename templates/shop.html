@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Shop - Sahithya-Kart{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom: 10px;">🛍️ Our Products</h1>
+<p style="color: #666; margin-bottom: 30px;">Browse our amazing collection of tech products</p>
+
+{% if not session_user %}
+<div class="alert alert-info">
+    ℹ️ Please <a href="/login">login</a> or <a href="/register">register</a> to add items to your cart.
+</div>
+{% endif %}
+
+<div id="success-message"></div>
+
+<div class="products-grid">
+    {% for product in products %}
+    <div class="product-card">
+        <div class="product-image" style="background-image: url('{{ product.image }}'); background-size: cover; background-position: center;">
+        </div>
+        <div class="product-info">
+            <div class="product-name">{{ product.name }}</div>
+            <div class="product-description">{{ product.description }}</div>
+            <div class="product-price">₹{{ "{:,.0f}".format(product.price) }}</div>
+            {% if session_user %}
+            <div class="product-actions">
+                <input type="number" id="qty_{{ product.id }}" value="1" min="1">
+                <button class="btn btn-success" onclick="addToCart({{ product.id }})">
+                    Add to Cart
+                </button>
+            </div>
+            {% else %}
+            <button class="btn btn-primary" style="width: 100%;" onclick="alert('Please login first!')">
+                Add to Cart
+            </button>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<script>
+function addToCart(productId) {
+    const quantity = document.getElementById('qty_' + productId).value;
+    
+    fetch('/api/cart/add', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-User': '{{ session_user }}'
+        },
+        body: JSON.stringify({
+            product_id: productId,
+            quantity: parseInt(quantity)
+        })
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Failed with status ' + response.status);
+        }
+        return response.json();
+    })
+    .then(data => {
+        if (data.error) {
+            showMessage('❌ ' + data.error, 'error');
+        } else {
+            const totalFormatted = new Intl.NumberFormat('en-IN', {
+                style: 'currency',
+                currency: 'INR',
+                minimumFractionDigits: 0
+            }).format(data.cart_total);
+            
+            const message = '✅ ' + data.message + '\n\nItems in Cart: ' + data.item_count + '\nCart Total: ' + totalFormatted;
+            showMessage(message, 'success');
+            document.getElementById('qty_' + productId).value = '1';
+        }
+    })
+    .catch(error => {
+        showMessage('❌ Error: ' + error.message, 'error');
+        console.error('Error:', error);
+    });
+}
+
+function showMessage(message, type) {
+    try {
+        alert(message);
+    } catch(e) {
+        const messageDiv = document.getElementById('success-message');
+        messageDiv.innerHTML = '<div class="alert alert-' + (type === 'error' ? 'error' : 'success') + '">' + message.replace(/\n/g, '<br>') + '</div>';
+        messageDiv.style.display = 'block';
+        window.scrollTo(0, 0);
+    }
+}
+</script>
+{% endblock %}

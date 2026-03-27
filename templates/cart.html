@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}Cart - Sahithya-Kart{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom: 10px;">🛒 Shopping Cart</h1>
+
+{% if not session_user %}
+<div class="alert alert-info">
+    ℹ️ Please <a href="/login">login</a> to view your cart.
+</div>
+{% else %}
+
+<div class="user-section">
+    <div class="user-welcome">
+        <p>📦 Your Cart for <strong>{{ session_user }}</strong></p>
+    </div>
+</div>
+
+<div id="success-message"></div>
+<div id="error-message"></div>
+
+{% if cart_items %}
+<div class="cart-container">
+    <div class="cart-items">
+        <h2 style="margin-bottom: 20px;">Items in Cart</h2>
+        {% for item in cart_items %}
+        <div class="cart-item">
+            <div class="item-details">
+                <div class="item-name">{{ item.product_name }}</div>
+                <div class="item-qty">Quantity: {{ item.quantity }} × ₹{{ "{:,.0f}".format(item.price) }}</div>
+                <div class="item-price">Subtotal: ₹{{ "{:,.0f}".format(item.subtotal) }}</div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="cart-summary">
+        <h3 style="margin-bottom: 20px;">Order Summary</h3>
+        
+        <div class="summary-row">
+            <span>Subtotal:</span>
+            <span>₹{{ "{:,.0f}".format(cart_total) }}</span>
+        </div>
+        <div class="summary-row">
+            <span>Shipping:</span>
+            <span>Free</span>
+        </div>
+        <div class="summary-row">
+            <span>Tax (10%):</span>
+            <span>₹{{ "{:,.0f}".format(cart_total * 0.1) }}</span>
+        </div>
+        
+        <div class="summary-row summary-total">
+            <span>Total:</span>
+            <span>₹{{ "{:,.0f}".format(cart_total * 1.1) }}</span>
+        </div>
+
+        <button class="btn btn-success" style="width: 100%; margin-top: 20px; padding: 15px;" onclick="processPayment(event)">
+            💳 Proceed to Payment
+        </button>
+        
+        <a href="/shop" class="btn" style="width: 100%; margin-top: 10px; padding: 15px; background-color: #667eea; color: white; text-align: center;">
+            Continue Shopping
+        </a>
+    </div>
+</div>
+
+{% else %}
+<div class="empty-cart">
+    <div class="empty-cart-icon">🛒</div>
+    <h2>Your cart is empty</h2>
+    <p>Start shopping to add items to your cart!</p>
+    <a href="/shop" class="btn btn-primary" style="margin-top: 20px;">Browse Products</a>
+</div>
+{% endif %}
+
+<script>
+function processPayment(event) {
+    event.preventDefault();
+    
+    const totalAmount = {{ cart_total * 1.1 }};
+    const totalFormatted = new Intl.NumberFormat('en-IN', {
+        style: 'currency',
+        currency: 'INR',
+        minimumFractionDigits: 0
+    }).format(totalAmount);
+
+    if (confirm('🛍️ Proceed with payment?\n\nTotal Amount: ' + totalFormatted)) {
+        const btn = event.target;
+        btn.disabled = true;
+        btn.textContent = '⏳ Processing Payment...';
+
+        fetch('/api/payment', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-User': '{{ session_user }}'
+            }
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Payment failed with status ' + response.status);
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.error) {
+                showError('Payment Error: ' + data.error);
+                btn.disabled = false;
+                btn.textContent = '💳 Proceed to Payment';
+            } else {
+                showSuccess(
+                    '✅ Payment Successful!\n' +
+                    'Transaction ID: ' + data.transaction_id + '\n' +
+                    'Amount Paid: ₹' + new Intl.NumberFormat('en-IN').format(Math.round(data.amount)) + '\n' +
+                    'Thank you for your purchase!'
+                );
+                setTimeout(() => location.reload(), 2500);
+            }
+        })
+        .catch(error => {
+            console.error('Payment error:', error);
+            showError('Error: ' + error.message);
+            btn.disabled = false;
+            btn.textContent = '💳 Proceed to Payment';
+        });
+    }
+}
+
+function showError(message) {
+    const errorDiv = document.getElementById('error-message');
+    errorDiv.innerHTML = '<strong>❌ ' + message + '</strong>';
+    errorDiv.style.display = 'block';
+    window.scrollTo(0, 0);
+    
+    // Try alert as fallback
+    try {
+        alert(message);
+    } catch(e) {
+        console.error(message);
+    }
+}
+
+function showSuccess(message) {
+    // Try alert as primary
+    try {
+        alert(message);
+    } catch(e) {
+        const successDiv = document.getElementById('success-message');
+        successDiv.innerHTML = '<strong>' + message.replace(/\n/g, '<br>') + '</strong>';
+        successDiv.style.display = 'block';
+        window.scrollTo(0, 0);
+    }
+}
+</script>
+
+{% endif %}
+{% endblock %}
