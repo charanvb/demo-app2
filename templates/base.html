@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Sahithya-Kart - Your Online Store{% endblock %}</title>
+    <title>{% block title %}Charan-Ekart - Online Shopping{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
@@ -11,15 +11,15 @@
     <nav>
         <div class="nav-container">
             <a href="/" class="nav-brand">
-                � Sahithya-Kart
+                Charan-Ekart
             </a>
             <div class="nav-links">
                 <a href="/">Home</a>
                 <a href="/shop">Shop</a>
                 {% if session_user %}
-                    <a href="/cart">🛒 Cart</a>
+                    <a href="/cart">Cart</a>
                     <div class="nav-user">
-                        <span>👤 {{ session_user }}</span>
+                        <span>User: {{ session_user }}</span>
                         <a href="/logout" class="btn btn-outline">Logout</a>
                     </div>
                 {% else %}
@@ -39,7 +39,7 @@
 
     <!-- Footer -->
     <footer>
-        <p>&copy; 2026 Sahithya-Kart. All rights reserved. | Your trusted online marketplace</p>
+        <p>&copy; 2026 Charan-Ekart. All rights reserved. | Best Online Shopping Experience</p>
     </footer>
 
     <script>
